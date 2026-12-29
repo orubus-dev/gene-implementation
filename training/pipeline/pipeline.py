@@ -220,6 +220,8 @@ class TrainingDataPipeline:
         self,
     ) -> dict:
 
+        # Share deduplication across datasets, never across complete reruns.
+        self.deduplicator = Deduplicator()
         results = []
 
         for dataset in (

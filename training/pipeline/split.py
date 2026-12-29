@@ -1,6 +1,6 @@
 ﻿from __future__ import annotations
 
-import random
+import hashlib
 
 
 class DatasetSplitter:
@@ -28,19 +28,11 @@ class DatasetSplitter:
         record_id: str,
     ) -> str:
 
-        # Stable across reruns.
-        value = (
-            sum(
-                ord(char)
-                for char
-                in record_id
-            )
-            + self.seed
-        )
-
-        bucket = (
-            value % 10000
-        ) / 10000
+        # A character sum clusters every 64-digit record ID near the middle
+        # of the range, leaving the default validation set empty.
+        key = f"{self.seed}:{record_id}".encode("utf-8")
+        value = int.from_bytes(hashlib.sha256(key).digest()[:8], "big")
+        bucket = value / (1 << 64)
 
         return (
             "validation"
